@@ -25,7 +25,7 @@ export default function AuthShell({ title, subtitle, children, footer }: AuthShe
           <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>
         </div>
 
-        <aside className="relative hidden flex-col justify-between bg-ink p-10 text-white lg:flex">
+        <aside className="relative hidden flex-col justify-between gap-10 bg-ink p-10 text-white lg:flex">
           <div>
             <p className="text-sm font-medium uppercase tracking-widest text-white/50">PixelMart</p>
             <h2 className="mt-4 text-3xl font-bold leading-tight">

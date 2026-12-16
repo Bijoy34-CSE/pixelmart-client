@@ -1,4 +1,9 @@
-import type { SessionUser } from "@/types/user";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { signOut, useSession } from "@/lib/auth-client";
+import type { SessionUser, UserRole } from "@/types/user";
 
 type CurrentUser = {
   user: SessionUser | null;
@@ -6,7 +11,26 @@ type CurrentUser = {
   logout: () => Promise<void>;
 };
 
-// placeholder, gets replaced with the Better Auth session once auth is wired in
 export function useCurrentUser(): CurrentUser {
-  return { user: null, isLoading: false, logout: async () => {} };
+  const router = useRouter();
+  const { data, isPending } = useSession();
+
+  const user: SessionUser | null = data?.user
+    ? {
+        id: data.user.id,
+        name: data.user.name,
+        email: data.user.email,
+        image: data.user.image,
+        role: (data.user.role as UserRole) ?? "buyer",
+      }
+    : null;
+
+  const logout = async () => {
+    await signOut();
+    toast.success("You've been logged out");
+    router.replace("/");
+    router.refresh();
+  };
+
+  return { user, isLoading: isPending, logout };
 }
