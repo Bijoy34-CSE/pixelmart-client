@@ -3,7 +3,8 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
 import { jwt } from "better-auth/plugins";
 import { client, db } from "./mongodb";
-
+import { APIError } from "better-auth/api";
+import { ObjectId } from "mongodb";
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
 
@@ -28,7 +29,26 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24, // refresh the expiry once a day while active
   },
+  databaseHooks: {
+    session: {
+      create: {
+        // runs before every login, email or google, so blocked users can't get a session
+        before: async (session) => {
+          const userId = ObjectId.isValid(session.userId)
+            ? new ObjectId(session.userId)
+            : session.userId;
+          const user = await db.collection("user").findOne({ _id: userId as ObjectId });
 
+          if (user?.status === "blocked") {
+            throw new APIError("FORBIDDEN", {
+              message: "Your account has been blocked. Please contact support.",
+            });
+          }
+          return { data: session };
+        },
+      },
+    },
+  },
   plugins: [
     jwt({
       jwt: {
