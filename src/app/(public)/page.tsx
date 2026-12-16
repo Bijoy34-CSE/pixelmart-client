@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 
 export default function HomePage() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-24">
+    <section className="mx-auto max-w-3xl px-6 py-24">
       <Badge variant="secondary">Theme check</Badge>
       <h1 className="mt-4 text-5xl font-bold">
         Digital assets, made by <span className="text-primary">real creators</span>
@@ -15,6 +15,6 @@ export default function HomePage() {
         <Button size="lg">Explore products</Button>
         <Button size="lg" variant="outline">Become a seller</Button>
       </div>
-    </main>
+    </section>
   );
 }
