@@ -1,0 +1,45 @@
+import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { nextCookies } from "better-auth/next-js";
+import { jwt } from "better-auth/plugins";
+import { client, db } from "./mongodb";
+
+export const auth = betterAuth({
+  database: mongodbAdapter(db, { client }),
+
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 6,
+    autoSignIn: true,
+  },
+
+  user: {
+    additionalFields: {
+      // input: false means the client can never send these,
+      // so nobody can register or update themselves into admin/seller
+      role: { type: "string", required: false, defaultValue: "buyer", input: false },
+      status: { type: "string", required: false, defaultValue: "active", input: false },
+      phone: { type: "string", required: false },
+      bio: { type: "string", required: false },
+    },
+  },
+
+  session: {
+    expiresIn: 60 * 60 * 24 * 7, // 7 days
+    updateAge: 60 * 60 * 24, // refresh the expiry once a day while active
+  },
+
+  plugins: [
+    jwt({
+      jwt: {
+        expirationTime: "15m",
+        definePayload: ({ user }) => ({
+          id: user.id,
+          email: user.email,
+          role: user.role,
+        }),
+      },
+    }),
+    nextCookies(), // must stay last so server actions can set cookies
+  ],
+});
