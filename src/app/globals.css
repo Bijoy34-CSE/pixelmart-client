@@ -112,3 +112,18 @@
 @utility page-container {
   @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
 }
+@theme {
+  --animate-pixel: pixel-pulse 1.2s ease-in-out infinite;
+
+  @keyframes pixel-pulse {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
