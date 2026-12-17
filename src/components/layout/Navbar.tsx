@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { LayoutDashboard, LogOut, Menu, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, ShoppingBag, UserRound } from "lucide-react";
 import Logo from "@/components/shared/Logo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useMounted } from "@/hooks/useMounted";
+import { useCart } from "@/store/cart";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -42,6 +44,9 @@ export default function Navbar() {
   const pathname = usePathname();
   const { user, isLoading, logout } = useCurrentUser();
   const [mobileOpen, setMobileOpen] = useState(false);
+  // only the count, so the navbar doesn't re-render on every cart change
+  const cartCount = useCart((state) => state.items.length);
+  const mounted = useMounted();
 
   const dashboardHref = user ? `/dashboard/${user.role}` : "/login";
 
@@ -82,6 +87,19 @@ export default function Navbar() {
             <div className="h-9 w-24 animate-pulse rounded-md bg-muted" />
           ) : user ? (
             <>
+              {user.role === "buyer" && (
+                <Button asChild variant="ghost" size="icon" className="relative">
+                  <Link href="/checkout" aria-label={`Cart, ${cartCount} items`}>
+                    <ShoppingBag />
+                    {mounted && cartCount > 0 && (
+                      <span className="absolute -right-0.5 -top-0.5 grid size-[18px] place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                        {cartCount}
+                      </span>
+                    )}
+                  </Link>
+                </Button>
+              )}
+
               <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
                 <Link href={dashboardHref}>
                   <LayoutDashboard /> Dashboard
