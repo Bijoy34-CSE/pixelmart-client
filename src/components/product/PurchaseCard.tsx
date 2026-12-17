@@ -1,14 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, RefreshCw, ShieldCheck, ShoppingBag } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { CircleCheck, Download, RefreshCw, ShieldCheck, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useMounted } from "@/hooks/useMounted";
 import { useCart } from "@/store/cart";
+import { apiFetch } from "@/lib/api";
 import { discountPercent, formatPrice } from "@/lib/format";
 import type { ProductDetail } from "@/types/product";
+import type { ReviewEligibility } from "@/types/review";
 
 const perks = [
   { icon: Download, text: "Instant download after payment" },
@@ -22,6 +26,14 @@ export default function PurchaseCard({ product }: { product: ProductDetail }) {
   const { user } = useCurrentUser();
   const addItem = useCart((state) => state.add);
   const inCart = useCart((state) => state.items.some((i) => i.productId === product._id));
+
+  // reuses the review eligibility check, which already knows if this buyer paid for the product
+  const { data: ownership } = useQuery({
+    queryKey: ["review-eligibility", product._id],
+    queryFn: () =>
+      apiFetch<ReviewEligibility>(`/reviews/eligibility/${product._id}`, { auth: true }).then((r) => r.data),
+    enabled: user?.role === "buyer",
+  });
 
   const off = discountPercent(product.price, product.discountPrice);
   const isOwner = user?.id === product.seller._id;
@@ -79,7 +91,16 @@ export default function PurchaseCard({ product }: { product: ProductDetail }) {
         )}
       </div>
 
-      {isOwner ? (
+      {ownership?.hasPurchased ? (
+        <div className="mt-5 rounded-xl bg-teal/10 p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-teal">
+            <CircleCheck className="size-4" /> You own this product
+          </p>
+          <Button asChild className="mt-3 w-full">
+            <Link href="/dashboard/buyer/purchases">Go to downloads</Link>
+          </Button>
+        </div>
+      ) : isOwner ? (
         <p className="mt-5 rounded-xl bg-muted p-4 text-sm text-muted-foreground">
           This is your own product, so you can&apos;t buy it.
         </p>

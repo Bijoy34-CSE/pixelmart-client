@@ -12,7 +12,7 @@ import RatingBadge from "@/components/shared/RatingBadge";
 import { apiFetch, ApiError } from "@/lib/api";
 import { formatDate, formatFileSize } from "@/lib/format";
 import type { ProductCardData, ProductDetail } from "@/types/product";
-
+import ProductReviews from "@/components/reviews/ProductReviews";
 type PageProps = { params: Promise<{ slug: string }> };
 
 // cache() lets generateMetadata and the page share one request
@@ -112,11 +112,14 @@ export default async function ProductDetailsPage({ params }: PageProps) {
             <ProductDescription text={product.description} />
           </div>
 
-          <div id="reviews" className="mt-12 scroll-mt-24">
-            <h2 className="text-2xl font-bold">Reviews</h2>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Only buyers who purchased this product can leave a review.
-            </p>
+          <div className="mt-12">
+            <ProductReviews
+              productId={product._id}
+              productSlug={product.slug}
+              productName={product.name}
+              averageRating={product.averageRating}
+              reviewCount={product.reviewCount}
+            />
           </div>
         </section>
 
