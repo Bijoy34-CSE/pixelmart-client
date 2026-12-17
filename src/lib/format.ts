@@ -11,3 +11,6 @@ export const formatFileSize = (bytes: number) => {
 
 export const discountPercent = (price: number, discountPrice?: number) =>
   discountPrice != null && discountPrice < price ? Math.round((1 - discountPrice / price) * 100) : 0;
+const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
+
+export const formatDate = (value: string | Date) => dateFormat.format(new Date(value));

@@ -31,3 +31,12 @@ export type PageMeta = {
   total: number;
   totalPages: number;
 };
+export type ProductDetail = Omit<ProductCardData, "seller"> & {
+  shortDescription: string;
+  description: string;
+  previewImages: string[];
+  tags: string[];
+  fileSize: number;
+  updatedAt: string;
+  seller: { _id: string; name: string; image?: string | null; bio?: string; createdAt?: string };
+};
