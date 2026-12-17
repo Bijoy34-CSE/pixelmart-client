@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { signOut, useSession } from "@/lib/auth-client";
 import type { SessionUser, UserRole } from "@/types/user";
-
+import { clearTokenCache } from "@/lib/api";
 type CurrentUser = {
   user: SessionUser | null;
   isLoading: boolean;
@@ -27,6 +27,7 @@ export function useCurrentUser(): CurrentUser {
 
   const logout = async () => {
     await signOut();
+    clearTokenCache();
     toast.success("You've been logged out");
     router.replace("/");
     router.refresh();
