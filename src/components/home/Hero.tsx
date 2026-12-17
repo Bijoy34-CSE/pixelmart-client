@@ -88,14 +88,22 @@ export default function Hero() {
               style={{ rotate: item.rotate }}
               className={`absolute ${item.className}`}
             >
-              <div className="overflow-hidden rounded-2xl border-4 border-card bg-card shadow-xl">
+              <div className="relative overflow-hidden rounded-2xl border-4 border-card bg-card shadow-xl">
                 <div className="relative aspect-[4/3]">
-                  <Image src={item.src} alt={`${item.label} preview`} fill sizes="320px" className="object-cover" priority={i < 2} />
+                  <Image
+                    src={item.src}
+                    alt={`${item.label} preview`}
+                    fill
+                    sizes="320px"
+                    className="object-cover"
+                    priority={i < 2}
+                  />
                 </div>
+                {/* label sits inside the card so overlapping cards never hide it */}
+                <span className="absolute left-3 top-3 rounded-full bg-ink/90 px-3 py-1 text-xs font-semibold text-white shadow backdrop-blur">
+                  {item.label}
+                </span>
               </div>
-              <span className="absolute -bottom-3 left-4 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white shadow">
-                {item.label}
-              </span>
             </motion.div>
           ))}
         </div>
