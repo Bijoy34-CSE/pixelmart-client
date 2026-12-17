@@ -13,7 +13,13 @@ export const auth = betterAuth({
     minPasswordLength: 6,
     autoSignIn: true,
   },
-
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+      prompt: "select_account", // let people pick an account instead of auto-reusing the last one
+    },
+  },
   user: {
     additionalFields: {
       // input: false means the client can never send these,
