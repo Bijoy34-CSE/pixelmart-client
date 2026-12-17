@@ -9,7 +9,7 @@ import { apiFetch } from "@/lib/api";
 import { formatDate, formatPrice } from "@/lib/format";
 import { displayOrderStatus } from "@/lib/order-status";
 import type { OrderDetail } from "@/types/order";
-
+import DownloadButton from "./DownloadButton";
 type OrderDetailsDialogProps = {
   orderId: string | null;
   onClose: () => void;
@@ -51,6 +51,7 @@ export default function OrderDetailsDialog({ orderId, onClose }: OrderDetailsDia
                   </span>
                   <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
                   <span className="font-semibold">{formatPrice(item.price)}</span>
+                  {order.paymentStatus === "paid" && <DownloadButton productId={item.product} />}
                 </li>
               ))}
             </ul>

@@ -55,3 +55,15 @@ export type BuyerStats = {
   recentPurchases: { _id: string; orderNumber: string; items: { name: string }[]; total: number; paidAt: string }[];
   recentDownloads: { product: string; name: string; thumbnail: string; lastDownloadedAt: string }[];
 };
+export type LibraryItem = {
+  productId: string;
+  name: string;
+  thumbnail: string;
+  slug?: string;
+  fileType?: string;
+  fileSize?: number;
+  purchasedAt: string;
+  lastDownloadedAt?: string;
+  updateCount: number;
+  latestUpdate?: { note: string; createdAt: string };
+};

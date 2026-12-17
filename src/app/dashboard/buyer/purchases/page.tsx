@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import PageHeader from "@/components/dashboard/PageHeader";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import OrderDetailsDialog from "@/components/dashboard/OrderDetailsDialog";
+import LibrarySection from "@/components/dashboard/LibrarySection";
 import Pagination from "@/components/explore/Pagination";
 import { apiFetch } from "@/lib/api";
 import { formatDate, formatPrice } from "@/lib/format";
@@ -29,8 +30,14 @@ export default function MyPurchasesPage() {
 
   return (
     <>
-      <PageHeader title="My Purchases" description="Every order you've placed, with payment details." />
+      <PageHeader
+        title="My Purchases"
+        description="Download what you own and see every order you've placed."
+      />
 
+      <LibrarySection />
+
+      <h2 className="mb-4 text-lg font-semibold">Order history</h2>
       <div className="overflow-hidden rounded-2xl border bg-card">
         {isLoading ? (
           <div className="space-y-3 p-6">
