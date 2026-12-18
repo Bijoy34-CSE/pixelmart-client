@@ -3,6 +3,7 @@ import {
   ClipboardList,
   CreditCard,
   FolderKanban,
+  Heart,
   LayoutDashboard,
   MessageSquareText,
   PackagePlus,
@@ -18,9 +19,10 @@ import type { UserRole } from "@/types/user";
 export type NavItem = { href: string; label: string; icon: LucideIcon };
 
 export const dashboardNav: Record<UserRole, NavItem[]> = {
-  buyer: [
+    buyer: [
     { href: "/dashboard/buyer", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/buyer/purchases", label: "My Purchases", icon: ShoppingBag },
+    { href: "/dashboard/buyer/wishlist", label: "Wishlist", icon: Heart },
     { href: "/dashboard/buyer/reviews", label: "My Reviews", icon: MessageSquareText },
     { href: "/dashboard/buyer/profile", label: "Profile", icon: UserRound },
   ],
