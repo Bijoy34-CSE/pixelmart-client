@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import RatingBadge from "@/components/shared/RatingBadge";
 import WishlistButton from "@/components/product/WishlistButton";
 import { discountPercent, formatPrice } from "@/lib/format";
+import CompareToggle from "@/components/product/CompareToggle";
+
 import type { ProductCardData } from "@/types/product";
 
 type ProductCardProps = {
@@ -41,7 +43,10 @@ export default function ProductCard({ product, showWishlist = true }: ProductCar
           )}
         </Link>
         {/* sits next to the link, not inside it, so a click saves instead of opening the product */}
-        {showWishlist && <WishlistButton productId={product._id} className="absolute right-3 top-3 z-10" />}
+        <div className="absolute right-3 top-3 z-10 flex flex-col gap-2">
+          {showWishlist && <WishlistButton productId={product._id} />}
+          <CompareToggle product={product} />
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col p-4">

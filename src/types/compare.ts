@@ -1,0 +1,23 @@
+export type CompareProduct = {
+  _id: string;
+  name: string;
+  slug: string;
+  thumbnail: string;
+  shortDescription: string;
+  price: number;
+  discountPrice?: number | null;
+  finalPrice: number;
+  fileType: string;
+  fileSize: number;
+  tags: string[];
+  averageRating: number;
+  reviewCount: number;
+  totalSales: number;
+  category: { _id: string; name: string; slug: string } | null;
+  seller: { _id: string; name: string; image?: string | null } | null;
+  previewCount: number;
+  updateCount: number;
+  lastUpdateAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};

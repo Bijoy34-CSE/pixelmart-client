@@ -12,6 +12,8 @@ import { useMounted } from "@/hooks/useMounted";
 import { useCart } from "@/store/cart";
 import { apiFetch } from "@/lib/api";
 import { discountPercent, formatPrice } from "@/lib/format";
+import CompareToggle from "@/components/product/CompareToggle";
+
 import type { ProductDetail } from "@/types/product";
 import type { ReviewEligibility } from "@/types/review";
 
@@ -122,7 +124,7 @@ export default function PurchaseCard({ product }: { product: ProductDetail }) {
           <WishlistButton productId={product._id} variant="full" />
         </div>
       )}
-
+      <CompareToggle product={product} variant="full" className="mt-3" />
       <ul className="mt-6 space-y-2.5 border-t pt-5">
         {perks.map(({ icon: Icon, text }) => (
           <li key={text} className="flex items-center gap-2.5 text-sm text-muted-foreground">
