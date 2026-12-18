@@ -7,6 +7,7 @@ import FeaturedCreators from "@/components/home/FeaturedCreators";
 import ReviewsSection from "@/components/home/ReviewsSection";
 import SellerCta from "@/components/home/SellerCta";
 import { apiFetch } from "@/lib/api";
+import AiAssistant from "@/components/home/AiAssistant";
 import type { Category, ProductCardData } from "@/types/product";
 import type { FeaturedSeller, PublicReview } from "@/types/home";
 
@@ -54,6 +55,7 @@ export default async function HomePage() {
       <FeaturedCreators sellers={sellers} />
       <ReviewsSection reviews={reviews} />
       <SellerCta />
+      <AiAssistant />
     </>
   );
 }
