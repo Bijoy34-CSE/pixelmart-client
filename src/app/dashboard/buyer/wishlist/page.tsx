@@ -64,7 +64,7 @@ export default function WishlistPage() {
                   transition={{ duration: 0.2 }}
                   className="relative"
                 >
-                  <ProductCard product={product} />
+            <ProductCard product={product} showWishlist={false} />
                   <button
                     type="button"
                     onClick={() => toggle(product._id)}

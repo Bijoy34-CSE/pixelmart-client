@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, Download, RefreshCw, ShieldCheck, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import WishlistButton from "@/components/product/WishlistButton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useMounted } from "@/hooks/useMounted";
 import { useCart } from "@/store/cart";
@@ -118,6 +119,7 @@ export default function PurchaseCard({ product }: { product: ProductDetail }) {
             <ShoppingBag />
             {mounted && inCart ? "In your cart" : "Add to cart"}
           </Button>
+          <WishlistButton productId={product._id} variant="full" />
         </div>
       )}
 
