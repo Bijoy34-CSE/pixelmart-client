@@ -14,6 +14,9 @@ const styles: Record<string, string> = {
   failed: "bg-destructive/10 text-destructive",
   rejected: "bg-destructive/10 text-destructive",
   blocked: "bg-destructive/10 text-destructive",
+  off: "bg-muted text-muted-foreground",
+  "used up": "bg-chart-4/20 text-[#a66f0f]",
+  removed: "bg-destructive/10 text-destructive",
 };
 
 export default function StatusBadge({ status }: { status: string }) {

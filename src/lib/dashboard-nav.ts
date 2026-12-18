@@ -12,6 +12,7 @@ import {
   Store,
   UserRound,
   Users,
+  TicketPercent,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types/user";
@@ -32,6 +33,7 @@ export const dashboardNav: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/seller/products", label: "My Products", icon: FolderKanban },
     { href: "/dashboard/seller/sales", label: "Sales", icon: Receipt },
     { href: "/dashboard/seller/earnings", label: "Earnings", icon: BadgeDollarSign },
+    { href: "/dashboard/seller/coupons", label: "Coupons", icon: TicketPercent },
     { href: "/dashboard/seller/reviews", label: "Reviews", icon: MessageSquareText },
     { href: "/dashboard/seller/profile", label: "Profile", icon: UserRound },
   ],
