@@ -66,7 +66,7 @@ export default function AdminOverviewPage() {
           value={pendingTotal}
           icon={ClipboardCheck}
           tone="gold"
-          hint={`${data.pendingApprovals.products} products · ${data.pendingApprovals.sellers} sellers`}
+          hint={`${data.pendingApprovals.products} product${data.pendingApprovals.products === 1 ? "" : "s"} · ${data.pendingApprovals.sellers} seller${data.pendingApprovals.sellers === 1 ? "" : "s"}`}
         />
       </div>
 
