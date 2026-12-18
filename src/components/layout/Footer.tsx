@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { FaFacebookF, FaGithub, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 import Logo from "@/components/shared/Logo";
+import { SITE } from "@/lib/site";
 
 const footerLinks = {
   Marketplace: [
@@ -11,7 +12,7 @@ const footerLinks = {
   ],
   Support: [
     { href: "/contact", label: "Contact Us" },
-    { href: "/privacy-policy", label: "Privacy Policy" },
+    { href: "/privacy", label: "Privacy Policy" },
     { href: "/terms", label: "Terms & Conditions" },
   ],
 };
@@ -69,17 +70,21 @@ export default function Footer() {
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Get in touch</h3>
           <ul className="mt-4 space-y-3 text-sm">
-            <li className="flex gap-3">
-              <Mail className="mt-0.5 size-4 shrink-0 text-primary" />
-              support@pixelmart.dev
+            <li>
+              <a href={`mailto:${SITE.email}`} className="flex gap-3 break-all transition-colors hover:text-white">
+                <Mail className="mt-0.5 size-4 shrink-0 text-primary" />
+                {SITE.email}
+              </a>
             </li>
-            <li className="flex gap-3">
-              <Phone className="mt-0.5 size-4 shrink-0 text-primary" />
-              +880 1700-000000
+            <li>
+              <a href={`tel:${SITE.phone.replace(/\s/g, "")}`} className="flex gap-3 transition-colors hover:text-white">
+                <Phone className="mt-0.5 size-4 shrink-0 text-primary" />
+                {SITE.phone}
+              </a>
             </li>
             <li className="flex gap-3">
               <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
-              Khulna, Bangladesh
+              {SITE.location}
             </li>
           </ul>
         </div>
@@ -89,7 +94,7 @@ export default function Footer() {
         <div className="page-container flex flex-col items-center justify-between gap-3 py-6 text-xs sm:flex-row">
           <p>© {year} PixelMart. All rights reserved.</p>
           <div className="flex gap-5">
-            <Link href="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
+            <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-white">Terms &amp; Conditions</Link>
           </div>
         </div>
