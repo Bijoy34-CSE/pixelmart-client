@@ -8,6 +8,8 @@ import RatingBadge from "@/components/shared/RatingBadge";
 import WishlistButton from "@/components/product/WishlistButton";
 import { discountPercent, formatPrice } from "@/lib/format";
 import CompareToggle from "@/components/product/CompareToggle";
+import VerifiedBadge from "@/components/shared/VerifiedBadge";
+import { isVerifiedSeller } from "@/lib/verification";
 
 import type { ProductCardData } from "@/types/product";
 
@@ -60,7 +62,10 @@ export default function ProductCard({ product, showWishlist = true }: ProductCar
             {product.name}
           </Link>
         </h3>
-        <p className="mt-1 text-sm text-muted-foreground">by {product.seller.name}</p>
+        <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
+          <span className="truncate">by {product.seller.name}</span>
+          {isVerifiedSeller(product.seller) && <VerifiedBadge />}
+        </p>
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-4">
           <div className="flex items-baseline gap-2">

@@ -13,6 +13,8 @@ import { apiFetch, ApiError } from "@/lib/api";
 import { formatDate, formatFileSize } from "@/lib/format";
 import type { ProductCardData, ProductDetail } from "@/types/product";
 import ProductReviews from "@/components/reviews/ProductReviews";
+import VerifiedBadge from "@/components/shared/VerifiedBadge";
+import { isVerifiedSeller } from "@/lib/verification";
 type PageProps = { params: Promise<{ slug: string }> };
 
 // cache() lets generateMetadata and the page share one request
@@ -93,7 +95,10 @@ export default async function ProductDetailsPage({ params }: PageProps) {
             </Avatar>
             <div className="min-w-0 flex-1">
               <p className="text-xs text-muted-foreground">Created by</p>
-              <p className="truncate font-medium">{product.seller.name}</p>
+              <p className="flex items-center gap-1.5 font-medium">
+                <span className="truncate">{product.seller.name}</span>
+                {isVerifiedSeller(product.seller) && <VerifiedBadge />}
+              </p>
             </div>
             <Link
               href={`/sellers/${product.seller._id}`}

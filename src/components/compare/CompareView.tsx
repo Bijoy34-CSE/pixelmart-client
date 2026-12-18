@@ -11,6 +11,9 @@ import { MAX_COMPARE, useCompare } from "@/store/compare";
 import { apiFetch } from "@/lib/api";
 import { discountPercent, formatDate, formatFileSize, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import VerifiedBadge from "@/components/shared/VerifiedBadge";
+import { isVerifiedSeller } from "@/lib/verification";
+
 import type { CompareProduct } from "@/types/compare";
 
 type Row = {
@@ -76,10 +79,11 @@ const ROWS: Row[] = [
   { label: "Preview images", render: (p) => p.previewCount + 1 /* the thumbnail counts too */ },
   {
     label: "Seller",
-    render: (p) =>
+        render: (p) =>
       p.seller ? (
-        <Link href={`/sellers/${p.seller._id}`} className="text-ink hover:text-primary">
+        <Link href={`/sellers/${p.seller._id}`} className="inline-flex items-center gap-1 text-ink hover:text-primary">
           {p.seller.name}
+          {isVerifiedSeller(p.seller) && <VerifiedBadge />}
         </Link>
       ) : (
         "—"

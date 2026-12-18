@@ -13,6 +13,7 @@ import {
   UserRound,
   Users,
   TicketPercent,
+  BadgeCheck,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types/user";
@@ -41,6 +42,7 @@ export const dashboardNav: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/admin/users", label: "Users", icon: Users },
     { href: "/dashboard/admin/seller-applications", label: "Seller Applications", icon: Store },
+    { href: "/dashboard/admin/verifications", label: "Verifications", icon: BadgeCheck },
     { href: "/dashboard/admin/products", label: "Products", icon: FolderKanban },
     { href: "/dashboard/admin/orders", label: "Orders", icon: ClipboardList },
     { href: "/dashboard/admin/payments", label: "Payments", icon: CreditCard },

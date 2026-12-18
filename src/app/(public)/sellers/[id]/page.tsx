@@ -6,6 +6,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ProductCard from "@/components/product/ProductCard";
 import { apiFetch, ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { isVerifiedSeller } from "@/lib/verification";
+
 import type { PublicSellerProfile } from "@/types/seller";
 
 type PageProps = { params: Promise<{ id: string }> };
@@ -30,7 +32,7 @@ export default async function SellerProfilePage({ params }: PageProps) {
 
   const { profile, stats, products } = data;
   const store = profile.sellerApplication;
-  const verified = profile.sellerVerification?.status === "approved";
+  const verified = isVerifiedSeller(profile);
 
   const statItems = [
     { label: "Products", value: stats.productCount.toString() },
@@ -54,7 +56,7 @@ export default async function SellerProfilePage({ params }: PageProps) {
               <h1 className="text-3xl font-bold sm:text-4xl">{store?.storeName ?? profile.name}</h1>
               {verified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-teal/15 px-2.5 py-1 text-xs font-semibold text-teal">
-                  <BadgeCheck className="size-4" /> Verified
+                  <BadgeCheck className="size-4" /> Verified seller
                 </span>
               )}
             </div>
