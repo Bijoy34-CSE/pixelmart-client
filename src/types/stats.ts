@@ -35,3 +35,14 @@ export type SellerEarnings = {
   totalSales: number;
   history: { month: string; sales: number; gross: number; commission: number; net: number }[];
 };
+export type AdminStats = {
+  users: { total: number; admins: number; sellers: number; buyers: number };
+  products: { total: number; approved: number; pending: number };
+  pendingApprovals: { products: number; sellers: number };
+  orders: { total: number; paid: number };
+  grossRevenue: number;
+  platformEarnings: number;
+  monthlySales: { month: string; orders: number; revenue: number }[];
+  registrations: { month: string; users: number }[];
+  categories: { name: string; count: number }[];
+};

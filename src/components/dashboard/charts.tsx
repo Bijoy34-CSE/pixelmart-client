@@ -22,6 +22,11 @@ type SeriesChartProps = {
   color?: string;
 };
 
+type CountChartProps = SeriesChartProps & {
+  /** singular and plural label for the tooltip, e.g. ["order", "orders"] */
+  unit?: [string, string];
+};
+
 const axisProps = {
   tickLine: false,
   axisLine: false,
@@ -46,9 +51,19 @@ function ChartTooltip({ active, payload, label, format }: ChartTooltipProps) {
   );
 }
 
-const formatSales = (value: number) => `${value} ${value === 1 ? "sale" : "sales"}`;
+const countFormatter =
+  ([one, many]: [string, string]) =>
+  (value: number) =>
+    `${value} ${value === 1 ? one : many}`;
 
-export function CountBarChart({ data, xKey, yKey, color = "var(--color-chart-1)" }: SeriesChartProps) {
+export function CountBarChart({
+  data,
+  xKey,
+  yKey,
+  color = "var(--color-chart-1)",
+  unit = ["sale", "sales"],
+}: CountChartProps) {
+  const format = countFormatter(unit);
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
@@ -58,10 +73,37 @@ export function CountBarChart({ data, xKey, yKey, color = "var(--color-chart-1)"
         <Tooltip
           cursor={{ fill: "var(--color-muted)", opacity: 0.6 }}
           content={({ active, payload, label }) => (
-            <ChartTooltip active={active} payload={payload} label={label} format={formatSales} />
+            <ChartTooltip active={active} payload={payload} label={label} format={format} />
           )}
         />
         <Bar dataKey={yKey} fill={color} radius={[4, 4, 0, 0]} maxBarSize={36} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+// long category names read better down the side than squeezed under each bar
+export function HorizontalBarChart({
+  data,
+  xKey,
+  yKey,
+  color = "var(--color-chart-4)",
+  unit = ["item", "items"],
+}: CountChartProps) {
+  const format = countFormatter(unit);
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      <BarChart data={data} layout="vertical" margin={{ top: 0, right: 12, left: 0, bottom: 0 }}>
+        <CartesianGrid horizontal={false} stroke="var(--color-border)" />
+        <XAxis type="number" allowDecimals={false} {...axisProps} />
+        <YAxis type="category" dataKey={xKey} width={150} {...axisProps} />
+        <Tooltip
+          cursor={{ fill: "var(--color-muted)", opacity: 0.6 }}
+          content={({ active, payload, label }) => (
+            <ChartTooltip active={active} payload={payload} label={label} format={format} />
+          )}
+        />
+        <Bar dataKey={yKey} fill={color} radius={[0, 4, 4, 0]} maxBarSize={22} />
       </BarChart>
     </ResponsiveContainer>
   );
