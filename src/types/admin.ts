@@ -10,15 +10,16 @@ export type AdminUser = {
   createdAt?: string;
 };
 
+// seeded demo sellers only carry a status and store name, so the rest is optional
 export type SellerApplicationRow = AdminUser & {
   sellerApplication: {
     storeName: string;
-    storeDescription: string;
+    storeDescription?: string;
     portfolioUrl?: string;
-    specialties: string[];
+    specialties?: string[];
     status: "pending" | "approved" | "rejected";
     rejectionReason?: string;
-    submittedAt: string;
+    submittedAt?: string;
     reviewedAt?: string;
   };
 };
@@ -52,7 +53,9 @@ export type AdminProductDetail = AdminProductRow & {
   reviewCount: number;
   updates?: { note: string; createdAt: string }[];
 };
+
 export type OrderStatus = "pending" | "completed" | "cancelled" | "failed";
+
 type PersonRef = { _id: string; name: string; email: string; image?: string | null } | null;
 
 export type AdminOrderRow = {
@@ -80,7 +83,14 @@ export type AdminPayment = {
 };
 
 export type AdminOrderDetail = Omit<AdminOrderRow, "items"> & {
-  items: { product: string; name: string; thumbnail: string; unitPrice: number; price: number; lastDownloadedAt?: string }[];
+  items: {
+    product: string;
+    name: string;
+    thumbnail: string;
+    unitPrice: number;
+    price: number;
+    lastDownloadedAt?: string;
+  }[];
   subtotal: number;
   discount: number;
   currency: string;

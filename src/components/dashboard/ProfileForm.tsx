@@ -16,7 +16,7 @@ import UserAvatar from "@/components/admin/UserAvatar";
 import { authClient } from "@/lib/auth-client";
 import { uploadImage } from "@/lib/upload";
 import { formatDate } from "@/lib/format";
-
+import { useRouter } from "next/navigation";
 const profileSchema = z.object({
   name: z.string().trim().min(2, "Name needs at least 2 characters").max(50, "Keep it under 50 characters"),
   phone: z
@@ -43,6 +43,7 @@ type SessionUser = {
 const MAX_PHOTO = 2 * 1024 * 1024;
 
 function ProfileEditor({ user }: { user: SessionUser }) {
+  const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [image, setImage] = useState(user.image ?? null);
   const [uploading, setUploading] = useState(false);
@@ -81,6 +82,7 @@ function ProfileEditor({ user }: { user: SessionUser }) {
     if (error) return toast.error(error.message ?? "Couldn't save your profile");
     toast.success("Profile updated");
     reset(values);
+    router.refresh(); // the sidebar gets its user from the server, so pull the fresh name and photo
   };
 
   const preview = { name: watch("name") || user.name, image };

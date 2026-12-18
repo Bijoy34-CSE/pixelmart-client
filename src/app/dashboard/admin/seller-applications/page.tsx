@@ -26,6 +26,9 @@ const TABS = [
 
 type Decision = { row: SellerApplicationRow; action: "approve" | "reject" } | null;
 
+// seeded demo sellers only have a status and store name, so every other field is optional here
+const storeNameOf = (row: SellerApplicationRow) => row.sellerApplication.storeName || row.name;
+
 export default function SellerApplicationsPage() {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState("pending");
@@ -57,7 +60,7 @@ export default function SellerApplicationsPage() {
     onSuccess: (_res, d) => {
       toast.success(
         d.action === "approve"
-          ? `${d.row.sellerApplication.storeName} can now sell on PixelMart`
+          ? `${storeNameOf(d.row)} can now sell on PixelMart`
           : "Application rejected. The applicant will see your reason."
       );
       queryClient.invalidateQueries({ queryKey: ["admin-applications"] });
@@ -111,13 +114,15 @@ export default function SellerApplicationsPage() {
         <div className={cn("grid gap-4 transition-opacity lg:grid-cols-2", isFetching && "opacity-70")}>
           {rows.map((row) => {
             const app = row.sellerApplication;
+            const specialties = app.specialties ?? [];
             const canDecide = app.status === "pending" && row.role === "buyer";
+
             return (
               <article key={row._id} className="flex flex-col rounded-2xl border bg-card p-5">
                 <div className="flex items-start gap-3">
                   <UserAvatar user={row} size="size-10" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-heading font-semibold text-ink">{app.storeName}</p>
+                    <p className="truncate font-heading font-semibold text-ink">{storeNameOf(row)}</p>
                     <p className="truncate text-xs text-muted-foreground">
                       {row.name} · {row.email}
                     </p>
@@ -125,27 +130,31 @@ export default function SellerApplicationsPage() {
                   <StatusBadge status={app.status} />
                 </div>
 
-                <p className="mt-4 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
-                  {app.storeDescription}
-                </p>
+                {app.storeDescription && (
+                  <p className="mt-4 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                    {app.storeDescription}
+                  </p>
+                )}
 
-                <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                  {app.specialties.map((item) => (
-                    <span key={item} className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-ink">
-                      {item}
-                    </span>
-                  ))}
-                  {app.portfolioUrl && (
-                    <a
-                      href={app.portfolioUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ml-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                    >
-                      Portfolio <ExternalLink className="size-3" />
-                    </a>
-                  )}
-                </div>
+                {(specialties.length > 0 || app.portfolioUrl) && (
+                  <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                    {specialties.map((item) => (
+                      <span key={item} className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-ink">
+                        {item}
+                      </span>
+                    ))}
+                    {app.portfolioUrl && (
+                      <a
+                        href={app.portfolioUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ml-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                      >
+                        Portfolio <ExternalLink className="size-3" />
+                      </a>
+                    )}
+                  </div>
+                )}
 
                 {app.status === "rejected" && app.rejectionReason && (
                   <p className="mt-4 rounded-lg bg-destructive/5 px-3 py-2 text-xs text-destructive">
@@ -157,7 +166,7 @@ export default function SellerApplicationsPage() {
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                   <p className="text-xs text-muted-foreground">
-                    Applied {formatDate(app.submittedAt)}
+                    {app.submittedAt ? `Applied ${formatDate(app.submittedAt)}` : "Added by PixelMart"}
                     {app.reviewedAt && ` · decided ${formatDate(app.reviewedAt)}`}
                   </p>
                   {canDecide && (
@@ -200,7 +209,7 @@ export default function SellerApplicationsPage() {
           ) : (
             <>
               <b>{decision?.row.name}</b> becomes a seller right away and can start listing products as{" "}
-              <b>{decision?.row.sellerApplication.storeName}</b>.
+              <b>{decision ? storeNameOf(decision.row) : ""}</b>.
             </>
           )
         }

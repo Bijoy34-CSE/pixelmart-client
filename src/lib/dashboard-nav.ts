@@ -33,13 +33,14 @@ export const dashboardNav: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/seller/reviews", label: "Reviews", icon: MessageSquareText },
     { href: "/dashboard/seller/profile", label: "Profile", icon: UserRound },
   ],
-  admin: [
+    admin: [
     { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/admin/users", label: "Users", icon: Users },
-    { href: "/dashboard/admin/sellers", label: "Seller Applications", icon: Store },
+    { href: "/dashboard/admin/seller-applications", label: "Seller Applications", icon: Store },
     { href: "/dashboard/admin/products", label: "Products", icon: FolderKanban },
     { href: "/dashboard/admin/orders", label: "Orders", icon: ClipboardList },
     { href: "/dashboard/admin/payments", label: "Payments", icon: CreditCard },
     { href: "/dashboard/admin/reviews", label: "Reviews", icon: MessageSquareText },
+    { href: "/dashboard/admin/profile", label: "Profile", icon: UserRound },
   ],
 };

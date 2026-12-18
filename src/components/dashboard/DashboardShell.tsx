@@ -32,7 +32,9 @@ export default function DashboardShell({ user, children }: DashboardShellProps) 
     .filter((link) => (link.href === baseHref ? pathname === baseHref : pathname.startsWith(link.href)))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
-  const initials = user.name.slice(0, 2).toUpperCase();
+  const words = user.name.trim().split(/\s+/).filter(Boolean);
+  const initials =
+    words.length > 1 ? (words[0][0] + words[words.length - 1][0]).toUpperCase() : user.name.slice(0, 2).toUpperCase();
 
   const sidebar = (
     <div className="flex h-full flex-col">
