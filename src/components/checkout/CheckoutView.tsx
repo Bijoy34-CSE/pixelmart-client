@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CreditCard, Loader2, ShoppingBag, Trash2, TriangleAlert } from "lucide-react";
+import { CreditCard, Loader2, ShoppingBag, Tag, Trash2, TriangleAlert, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import PixelLoader from "@/components/shared/PixelLoader";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useMounted } from "@/hooks/useMounted";
@@ -14,16 +15,28 @@ import { apiFetch, ApiError } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import type { OrderPreview } from "@/types/order";
 
+// the server now also splits discounts and reports the coupon it applied
+type CheckoutPreview = Omit<OrderPreview, "items"> & {
+  items: (OrderPreview["items"][number] & { couponDiscount?: number })[];
+  productDiscount?: number;
+  couponDiscount?: number;
+  coupon?: { code: string; storeName?: string; type: "percent" | "fixed"; value: number; amount: number };
+};
+
 export default function CheckoutView() {
   const mounted = useMounted();
   const { user, isLoading } = useCurrentUser();
   const items = useCart((state) => state.items);
   const removeItem = useCart((state) => state.remove);
 
-  const [preview, setPreview] = useState<OrderPreview | null>(null);
+  const [preview, setPreview] = useState<CheckoutPreview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [paying, setPaying] = useState(false);
+
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCode, setAppliedCode] = useState<string | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   const productIds = useMemo(() => items.map((item) => item.productId), [items]);
   const idsKey = productIds.join(",");
@@ -39,12 +52,27 @@ export default function CheckoutView() {
     setLoadingPreview(true);
     setError(null);
 
-    apiFetch<OrderPreview>("/orders/preview", { method: "POST", auth: true, body: { productIds } })
-      .then((res) => !cancelled && setPreview(res.data))
+    apiFetch<CheckoutPreview>("/orders/preview", {
+      method: "POST",
+      auth: true,
+      body: { productIds, ...(appliedCode && { couponCode: appliedCode }) },
+    })
+      .then((res) => {
+        if (cancelled) return;
+        setPreview(res.data);
+        if (appliedCode) setCouponError(null);
+      })
       .catch((err) => {
         if (cancelled) return;
+        const message = err instanceof ApiError ? err.message : "We couldn't load your order summary";
+        if (appliedCode) {
+          // a bad code shouldn't block the cart: drop it, show why, and price again without it
+          setCouponError(message);
+          setAppliedCode(null);
+          return;
+        }
         setPreview(null);
-        setError(err instanceof ApiError ? err.message : "We couldn't load your order summary");
+        setError(message);
       })
       .finally(() => !cancelled && setLoadingPreview(false));
 
@@ -52,7 +80,24 @@ export default function CheckoutView() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, isLoading, user?.role, idsKey]);
+  }, [mounted, isLoading, user?.role, idsKey, appliedCode]);
+
+  const applyCoupon = (event: React.FormEvent) => {
+    event.preventDefault();
+    const code = couponInput.trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,20}$/.test(code)) {
+      setCouponError("Codes are 4 to 20 letters or numbers");
+      return;
+    }
+    setCouponError(null);
+    setAppliedCode(code);
+  };
+
+  const removeCoupon = () => {
+    setAppliedCode(null);
+    setCouponInput("");
+    setCouponError(null);
+  };
 
   const handlePay = async () => {
     setPaying(true);
@@ -60,7 +105,7 @@ export default function CheckoutView() {
       const res = await apiFetch<{ url: string }>("/orders/checkout", {
         method: "POST",
         auth: true,
-        body: { productIds },
+        body: { productIds, ...(appliedCode && { couponCode: appliedCode }) },
       });
       window.location.assign(res.data.url);
     } catch (err) {
@@ -109,6 +154,8 @@ export default function CheckoutView() {
   }
 
   const serverPrice = (productId: string) => preview?.items.find((i) => i.product === productId);
+  const coupon = preview?.coupon;
+  const productDiscount = preview?.productDiscount ?? (preview ? preview.discount - (coupon?.amount ?? 0) : 0);
 
   return (
     <div className="page-container py-12">
@@ -130,6 +177,7 @@ export default function CheckoutView() {
             const priced = serverPrice(item.productId);
             const price = priced?.price ?? item.finalPrice;
             const regular = priced?.unitPrice ?? item.price;
+            const couponShare = priced?.couponDiscount ?? 0;
 
             return (
               <article key={item.productId} className="flex gap-4 rounded-2xl border bg-card p-4">
@@ -144,6 +192,11 @@ export default function CheckoutView() {
                     {item.name}
                   </Link>
                   <p className="text-sm text-muted-foreground">by {item.sellerName}</p>
+                  {couponShare > 0 && coupon && (
+                    <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-teal">
+                      <Tag className="size-3" /> {coupon.code} saves you {formatPrice(couponShare)}
+                    </p>
+                  )}
                   <div className="mt-auto flex items-end justify-between pt-3">
                     <div className="flex items-baseline gap-2">
                       <span className="font-bold">{formatPrice(price)}</span>
@@ -175,18 +228,76 @@ export default function CheckoutView() {
               <dd className="font-medium">{preview ? formatPrice(preview.subtotal) : "—"}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Discount</dt>
-              <dd className="font-medium text-teal">
-                {preview ? `-${formatPrice(preview.discount)}` : "—"}
-              </dd>
+              <dt className="text-muted-foreground">Product discounts</dt>
+              <dd className="font-medium text-teal">{preview ? `-${formatPrice(productDiscount)}` : "—"}</dd>
             </div>
+            {coupon && (
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">
+                  Coupon <span className="font-mono text-xs text-ink">{coupon.code}</span>
+                </dt>
+                <dd className="font-medium text-teal">-{formatPrice(coupon.amount)}</dd>
+              </div>
+            )}
             <div className="flex justify-between border-t pt-3 text-base">
               <dt className="font-semibold">Total</dt>
-              <dd className="font-heading text-xl font-bold">
-                {preview ? formatPrice(preview.total) : "—"}
-              </dd>
+              <dd className="font-heading text-xl font-bold">{preview ? formatPrice(preview.total) : "—"}</dd>
             </div>
           </dl>
+
+          <div className="mt-5 border-t pt-5">
+            {coupon ? (
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-teal/10 px-3 py-2.5 text-sm">
+                <p className="min-w-0">
+                  <span className="flex items-center gap-1.5 font-medium text-teal">
+                    <Tag className="size-3.5" /> {coupon.code} applied
+                  </span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {coupon.type === "percent" ? `${coupon.value}% off` : `${formatPrice(coupon.value)} off`}
+                    {coupon.storeName && ` ${coupon.storeName}'s products`}
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  onClick={removeCoupon}
+                  aria-label="Remove coupon"
+                  className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-ink"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={applyCoupon} noValidate>
+                <label htmlFor="coupon" className="text-sm font-medium text-ink">
+                  Have a coupon?
+                </label>
+                <div className="mt-2 flex gap-2">
+                  <Input
+                    id="coupon"
+                    value={couponInput}
+                    onChange={(e) => {
+                      setCouponInput(e.target.value.toUpperCase());
+                      if (couponError) setCouponError(null);
+                    }}
+                    placeholder="e.g. NADIA20"
+                    maxLength={20}
+                    autoComplete="off"
+                    className="font-mono uppercase"
+                    aria-invalid={Boolean(couponError)}
+                    aria-describedby={couponError ? "coupon-error" : undefined}
+                  />
+                  <Button type="submit" variant="outline" disabled={!couponInput.trim() || loadingPreview}>
+                    {loadingPreview && appliedCode ? <Loader2 className="animate-spin" /> : "Apply"}
+                  </Button>
+                </div>
+                {couponError && (
+                  <p id="coupon-error" className="mt-2 text-xs text-destructive">
+                    {couponError}
+                  </p>
+                )}
+              </form>
+            )}
+          </div>
 
           <Button
             size="lg"
