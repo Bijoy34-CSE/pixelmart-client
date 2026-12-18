@@ -52,3 +52,55 @@ export type AdminProductDetail = AdminProductRow & {
   reviewCount: number;
   updates?: { note: string; createdAt: string }[];
 };
+export type OrderStatus = "pending" | "completed" | "cancelled" | "failed";
+type PersonRef = { _id: string; name: string; email: string; image?: string | null } | null;
+
+export type AdminOrderRow = {
+  _id: string;
+  orderNumber: string;
+  buyer: PersonRef;
+  items: { name: string; price: number }[];
+  total: number;
+  orderStatus: OrderStatus;
+  paymentStatus: "unpaid" | "paid" | "failed";
+  createdAt: string;
+  paidAt?: string;
+};
+
+export type AdminPayment = {
+  _id: string;
+  transactionId: string;
+  gateway: string;
+  amount: number;
+  currency: string;
+  status: "succeeded" | "failed";
+  validatedAt?: string;
+  createdAt?: string;
+  gatewayDetails?: { sessionId?: string; paymentStatus?: string; paymentMethod?: string; cardBrand?: string };
+};
+
+export type AdminOrderDetail = Omit<AdminOrderRow, "items"> & {
+  items: { product: string; name: string; thumbnail: string; unitPrice: number; price: number; lastDownloadedAt?: string }[];
+  subtotal: number;
+  discount: number;
+  currency: string;
+  stripeSessionId?: string;
+  payment: AdminPayment | null;
+};
+
+export type AdminPaymentRow = AdminPayment & {
+  order: { _id: string; orderNumber: string } | null;
+  buyer: PersonRef;
+};
+
+export type AdminReviewRow = {
+  _id: string;
+  rating: number;
+  comment: string;
+  status: "published" | "removed";
+  moderationReason?: string;
+  removedAt?: string;
+  createdAt: string;
+  buyer: PersonRef;
+  product: { _id: string; name: string; slug: string; thumbnail: string } | null;
+};
