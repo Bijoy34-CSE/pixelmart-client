@@ -19,6 +19,7 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   destructive?: boolean;
   loading?: boolean;
+  confirmDisabled?: boolean;
   onConfirm: () => void;
   children?: React.ReactNode;
 };
@@ -31,6 +32,7 @@ export default function ConfirmDialog({
   confirmLabel,
   destructive,
   loading,
+  confirmDisabled,
   onConfirm,
   children,
 }: ConfirmDialogProps) {
@@ -46,7 +48,11 @@ export default function ConfirmDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
             Cancel
           </Button>
-          <Button variant={destructive ? "destructive" : "default"} onClick={onConfirm} disabled={loading}>
+          <Button
+            variant={destructive ? "destructive" : "default"}
+            onClick={onConfirm}
+            disabled={loading || confirmDisabled}
+          >
             {loading && <Loader2 className="animate-spin" />}
             {confirmLabel}
           </Button>
