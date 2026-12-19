@@ -109,7 +109,7 @@ export default function AdminOverviewPage() {
           )}
           {data.pendingApprovals.sellers > 0 && (
             <Link
-              href="/dashboard/admin/seller-applications"
+              href="/dashboard/admin/sellers"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
               {data.pendingApprovals.sellers} seller application{data.pendingApprovals.sellers === 1 ? "" : "s"}

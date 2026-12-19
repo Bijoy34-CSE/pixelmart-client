@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, ShieldCheck } from "lucide-react";
+import { Ban, Eye, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,6 +10,8 @@ import PageHeader from "@/components/dashboard/PageHeader";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import Pagination from "@/components/explore/Pagination";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import UserAvatar from "@/components/admin/UserAvatar";
+import UserDetailsDialog from "@/components/admin/UserDetailsDialog";
 import { FilterSelect, SearchInput, TableCard, Toolbar, td, th } from "@/components/admin/TableToolbar";
 import { apiFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
@@ -23,19 +25,6 @@ type PendingAction =
   | { kind: "status"; user: AdminUser; status: AdminUser["status"] }
   | null;
 
-function Avatar({ user }: { user: AdminUser }) {
-  if (user.image) {
-    // plain img: profile photos come from several hosts (google, imgbb)
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={user.image} alt="" className="size-9 shrink-0 rounded-full object-cover" />;
-  }
-  return (
-    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-ink">
-      {user.name.slice(0, 2).toUpperCase()}
-    </span>
-  );
-}
-
 export default function AdminUsersPage() {
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
@@ -46,6 +35,7 @@ export default function AdminUsersPage() {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [pending, setPending] = useState<PendingAction>(null);
+  const [viewId, setViewId] = useState<string | null>(null);
 
   const params = new URLSearchParams({ page: String(page), limit: "10" });
   if (search) params.set("search", search);
@@ -80,6 +70,7 @@ export default function AdminUsersPage() {
             : `${action.user.name} can use PixelMart again`
       );
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-user"] });
       queryClient.invalidateQueries({ queryKey: ["admin-stats"] });
       setPending(null);
     },
@@ -97,7 +88,10 @@ export default function AdminUsersPage() {
 
   return (
     <>
-      <PageHeader title="Users" description="Search accounts, change roles, and block or unblock access." />
+      <PageHeader
+        title="Users"
+        description="Search accounts, view details, change roles, and block or unblock access."
+      />
 
       <Toolbar>
         <SearchInput value={search} onChange={resetTo(setSearch)} placeholder="Search by name or email" />
@@ -137,7 +131,7 @@ export default function AdminUsersPage() {
               <th className={th}>Role</th>
               <th className={th}>Status</th>
               <th className={th}>Joined</th>
-              <th className={`${th} text-right`}>Access</th>
+              <th className={`${th} text-right`}>Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -147,7 +141,7 @@ export default function AdminUsersPage() {
                 <tr key={user._id} className="hover:bg-muted/30">
                   <td className={td}>
                     <div className="flex items-center gap-3">
-                      <Avatar user={user} />
+                      <UserAvatar user={user} />
                       <div className="min-w-0">
                         <p className="truncate font-medium text-ink">
                           {user.name}
@@ -176,24 +170,34 @@ export default function AdminUsersPage() {
                   <td className={td}>
                     <StatusBadge status={user.status} />
                   </td>
-                  <td className={`${td} text-muted-foreground`}>{user.createdAt ? formatDate(user.createdAt) : "—"}</td>
+                  <td className={`${td} text-muted-foreground`}>
+                    {user.createdAt ? formatDate(user.createdAt) : "—"}
+                  </td>
                   <td className={`${td} text-right`}>
-                    {isMe ? (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    ) : user.status === "active" ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-destructive hover:text-destructive"
-                        onClick={() => setPending({ kind: "status", user, status: "blocked" })}
-                      >
-                        <Ban /> Block
+                    <div className="flex justify-end gap-1.5">
+                      <Button size="sm" variant="ghost" onClick={() => setViewId(user._id)}>
+                        <Eye /> View
                       </Button>
-                    ) : (
-                      <Button size="sm" variant="outline" onClick={() => setPending({ kind: "status", user, status: "active" })}>
-                        <ShieldCheck /> Unblock
-                      </Button>
-                    )}
+                      {/* admins can't block themselves; the server checks this too */}
+                      {isMe ? null : user.status === "active" ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => setPending({ kind: "status", user, status: "blocked" })}
+                        >
+                          <Ban /> Block
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setPending({ kind: "status", user, status: "active" })}
+                        >
+                          <ShieldCheck /> Unblock
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );
@@ -207,6 +211,8 @@ export default function AdminUsersPage() {
           <Pagination page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />
         </div>
       )}
+
+      <UserDetailsDialog userId={viewId} onOpenChange={(open) => !open && setViewId(null)} />
 
       <ConfirmDialog
         open={pending !== null}
@@ -222,7 +228,11 @@ export default function AdminUsersPage() {
               : "Unblock this user?"
         }
         confirmLabel={
-          pending?.kind === "role" ? "Change role" : pending?.kind === "status" && pending.status === "blocked" ? "Block" : "Unblock"
+          pending?.kind === "role"
+            ? "Change role"
+            : pending?.kind === "status" && pending.status === "blocked"
+              ? "Block"
+              : "Unblock"
         }
         description={
           pending?.kind === "role" ? (
