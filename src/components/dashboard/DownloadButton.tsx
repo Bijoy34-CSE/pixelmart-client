@@ -23,6 +23,8 @@ export default function DownloadButton({ productId, size = "sm" }: DownloadButto
       window.location.assign(res.data.url); // signed link; the file starts downloading right away
       queryClient.invalidateQueries({ queryKey: ["buyer-stats"] });
       queryClient.invalidateQueries({ queryKey: ["my-library"] });
+      // downloading the latest version counts as having seen its updates
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "Download failed, please try again");
     } finally {

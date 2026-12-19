@@ -8,6 +8,7 @@ import { LayoutDashboard, LogOut, Menu, ShoppingBag, UserRound } from "lucide-re
 import Logo from "@/components/shared/Logo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import NotificationBell from "@/components/layout/NotificationBell";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -87,6 +88,9 @@ export default function Navbar() {
             <div className="h-9 w-24 animate-pulse rounded-md bg-muted" />
           ) : user ? (
             <>
+              {/* renders nothing for sellers and admins */}
+              <NotificationBell />
+
               {user.role === "buyer" && (
                 <Button asChild variant="ghost" size="icon" className="relative">
                   <Link href="/checkout" aria-label={`Cart, ${cartCount} items`}>
