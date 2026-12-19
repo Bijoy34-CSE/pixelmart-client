@@ -35,7 +35,7 @@ Test card: `4242 4242 4242 4242`, any future date, any CVC.
 
 **Admins**
 - Overview with revenue, orders, registrations and category charts
-- Manage users (role change, block and unblock), seller applications, seller verification, product moderation, orders, payments and review moderation
+- Manage users (view details with order and product stats, role change, block and unblock), seller applications, seller verification, product moderation, orders, payments and review moderation
 
 **Everywhere**
 - Email/password and Google sign-in with Better Auth; every account starts as a buyer
